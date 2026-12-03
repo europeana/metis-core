@@ -8,3 +8,7 @@ updates:
     directory: "/metis-core-rest"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "eclipse-temurin"
+        update-types:
+          - "version-update:semver-major"
