@@ -19,6 +19,7 @@ import eu.europeana.metis.core.engine.base.task.input.TransformExternalInputData
 import eu.europeana.metis.core.engine.base.task.input.TransformInternalInputDataEndpoint;
 import eu.europeana.metis.core.execution.EngineTaskCreationContext;
 import eu.europeana.metis.core.workflow.plugins.AbstractExecutablePlugin;
+import eu.europeana.metis.core.workflow.plugins.DatasetAdministrationPluginMetadata;
 import eu.europeana.metis.core.workflow.plugins.EnrichmentPluginMetadata;
 import eu.europeana.metis.core.workflow.plugins.LinkCheckingPluginMetadata;
 import eu.europeana.metis.core.workflow.plugins.MediaProcessPluginMetadata;
@@ -122,7 +123,9 @@ public class CurateTaskFactory<S extends EngineTaskSettings, T extends EngineTas
           ),
           simpleInput
       );
-      case NormalizationPluginMetadata _, EnrichmentPluginMetadata _ -> new CurateTaskContext(
+      case NormalizationPluginMetadata _,
+           EnrichmentPluginMetadata _,
+           DatasetAdministrationPluginMetadata _ -> new CurateTaskContext(
           new EnumMap<>(EngineTaskKey.class),
           simpleInput
       );
