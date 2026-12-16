@@ -8,6 +8,7 @@ import eu.europeana.metis.core.workflow.execution.SystemId;
 import eu.europeana.metis.core.workflow.plugins.AbstractExecutablePlugin;
 import eu.europeana.metis.core.workflow.plugins.ExecutionProgress;
 import eu.europeana.metis.exception.ExternalTaskException;
+import java.util.function.LongConsumer;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -51,19 +52,26 @@ public class EngineTaskMonitor<S extends EngineTaskSettings, T extends EngineTas
 
   void updateExecutionProgress(EngineTaskProgress engineTaskProgress) {
     ExecutionProgress executionProgress = plugin.getExecutionProgress();
-    executionProgress.setExpectedRecords(engineTaskProgress.getExpectedRecords());
-    executionProgress.setProcessedRecords(engineTaskProgress.getProcessedRecords());
     executionProgress.setStatus(engineTaskProgress.getEngineTaskState().name());
-    executionProgress.setSuccessRecords(engineTaskProgress.getSuccessRecords());
-    executionProgress.setFailRecords(engineTaskProgress.getFailRecords());
-    executionProgress.setWarningRecords(engineTaskProgress.getWarningRecords());
-    executionProgress.setDuplicateRecords(engineTaskProgress.getDuplicateRecords());
-    executionProgress.setUnchangedRecords(engineTaskProgress.getUnchangedRecords());
-    executionProgress.setExpectedDepublishRecords(engineTaskProgress.getExpectedDepublishRecords());
-    executionProgress.setSuccessDepublishRecords(engineTaskProgress.getSuccessDepublishRecords());
-    executionProgress.setFailDepublishRecords(engineTaskProgress.getFailDepublishRecords());
-    executionProgress.setProcessedDepublishRecords(engineTaskProgress.getProcessedDepublishRecords());
+    updateCounter(engineTaskProgress.getExpectedRecords(), executionProgress::setExpectedRecords);
+    updateCounter(engineTaskProgress.getProcessedRecords(), executionProgress::setProcessedRecords);
+    updateCounter(engineTaskProgress.getSuccessRecords(), executionProgress::setSuccessRecords);
+    updateCounter(engineTaskProgress.getFailRecords(), executionProgress::setFailRecords);
+    updateCounter(engineTaskProgress.getWarningRecords(), executionProgress::setWarningRecords);
+    updateCounter(engineTaskProgress.getDuplicateRecords(), executionProgress::setDuplicateRecords);
+    updateCounter(engineTaskProgress.getUnchangedRecords(), executionProgress::setUnchangedRecords);
+    updateCounter(engineTaskProgress.getExpectedDepublishRecords(), executionProgress::setExpectedDepublishRecords);
+    updateCounter(engineTaskProgress.getSuccessDepublishRecords(), executionProgress::setSuccessDepublishRecords);
+    updateCounter(engineTaskProgress.getFailDepublishRecords(), executionProgress::setFailDepublishRecords);
+    updateCounter(engineTaskProgress.getProcessedDepublishRecords(), executionProgress::setProcessedDepublishRecords);
     executionProgress.recalculateProgressPercentage();
+  }
+
+  // Engine(ECloud) can report unavailable counters (e.g. warnings) as -1. Keep the last known count.
+  private static void updateCounter(long engineCount, LongConsumer counterSetter) {
+    if (engineCount >= 0) {
+      counterSetter.accept(engineCount);
+    }
   }
 
   /**
