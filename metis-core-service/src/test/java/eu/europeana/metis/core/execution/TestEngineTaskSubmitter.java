@@ -32,9 +32,12 @@ import eu.europeana.metis.core.engine.base.EngineTaskSettings;
 import eu.europeana.metis.core.engine.base.task.input.DepublishInputDataEndpoint;
 import eu.europeana.metis.core.engine.base.task.input.HarvestInputDataEndpoint;
 import eu.europeana.metis.core.engine.base.task.input.InputDataEndpoint;
+import eu.europeana.metis.core.engine.base.task.input.SimpleIntermediateInputDataEndpoint;
 import eu.europeana.metis.core.workflow.plugins.AbstractExecutablePlugin;
 import eu.europeana.metis.core.workflow.plugins.AbstractExecutablePluginMetadata;
 import eu.europeana.metis.core.workflow.plugins.AbstractHarvestPluginMetadata;
+import eu.europeana.metis.core.workflow.plugins.DatasetAdministrationPlugin;
+import eu.europeana.metis.core.workflow.plugins.DatasetAdministrationPluginMetadata;
 import eu.europeana.metis.core.workflow.plugins.DataStatus;
 import eu.europeana.metis.core.workflow.plugins.DepublishPlugin;
 import eu.europeana.metis.core.workflow.plugins.DepublishPluginMetadata;
@@ -417,9 +420,17 @@ class TestEngineTaskSubmitter<T extends AbstractExecutablePlugin<M>, M extends A
             new TransformationExternalPluginMetadata(),
             PluginType.OAIPMH_HARVEST),
         arguments(
+            new DatasetAdministrationPlugin(),
+            new DatasetAdministrationPluginMetadata(),
+            PluginType.OAIPMH_HARVEST),
+        arguments(
+            new DatasetAdministrationPlugin(),
+            new DatasetAdministrationPluginMetadata(),
+            PluginType.TRANSFORMATION_EXTERNAL),
+        arguments(
             new ValidationExternalPlugin(),
             new ValidationExternalPluginMetadata(),
-            PluginType.OAIPMH_HARVEST),
+            PluginType.DATASET_ADMINISTRATION),
         arguments(
             new TransformationPlugin(),
             new TransformationPluginMetadata(),
@@ -512,6 +523,11 @@ class TestEngineTaskSubmitter<T extends AbstractExecutablePlugin<M>, M extends A
       ThrottlingLevel throttlingLevel) {
 
     assertNotNull(inputDataCaptor.getValue());
+
+    if (plugin.getPluginType() == PluginType.DATASET_ADMINISTRATION) {
+      assertEquals("DATASET_ADMINISTRATION", propertiesCaptor.getValue().get(EngineTaskKey.JOB_NAME));
+      assertEquals(new SimpleIntermediateInputDataEndpoint(PREVIOUS_TASK_ID, BATCH_ID), inputDataCaptor.getValue());
+    }
 
     if (inputDataCaptor.getValue() instanceof HarvestInputDataEndpoint harvestInputDataEndpoint) {
       assertEquals(HARVEST_URL, harvestInputDataEndpoint.url());

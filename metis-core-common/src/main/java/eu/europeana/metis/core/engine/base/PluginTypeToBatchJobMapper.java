@@ -29,6 +29,7 @@ public final class PluginTypeToBatchJobMapper {
         switch (executablePluginType) {
           case HTTP_HARVEST -> FullBatchJobType.HARVEST_FILE;
           case OAIPMH_HARVEST -> FullBatchJobType.HARVEST_OAI;
+          case DATASET_ADMINISTRATION -> FullBatchJobType.DATASET_ADMINISTRATION;
           case VALIDATION_EXTERNAL -> FullBatchJobType.VALIDATE_EXTERNAL;
           case VALIDATION_INTERNAL -> FullBatchJobType.VALIDATE_INTERNAL;
           case TRANSFORMATION_EXTERNAL -> FullBatchJobType.TRANSFORM_EXTERNAL;
@@ -37,7 +38,7 @@ public final class PluginTypeToBatchJobMapper {
           case ENRICHMENT -> FullBatchJobType.ENRICH;
           case MEDIA_PROCESS -> FullBatchJobType.MEDIA;
           case PREVIEW  -> FullBatchJobType.INDEX_PREVIEW;
-          case PUBLISH, LINK_CHECKING, DEPUBLISH, DATASET_ADMINISTRATION -> null;
+          case PUBLISH, LINK_CHECKING, DEPUBLISH -> null;
         });
   }
 }

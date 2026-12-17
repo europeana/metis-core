@@ -47,7 +47,8 @@ public class DataEvolutionUtils {
       EnumSet.of(ExecutablePluginType.OAIPMH_HARVEST, ExecutablePluginType.HTTP_HARVEST,
           ExecutablePluginType.TRANSFORMATION_EXTERNAL));
   private static final Set<ExecutablePluginType> PROCESS_PLUGIN_GROUP = Collections.unmodifiableSet(
-      EnumSet.of(ExecutablePluginType.VALIDATION_EXTERNAL, ExecutablePluginType.TRANSFORMATION,
+      EnumSet.of(ExecutablePluginType.DATASET_ADMINISTRATION, ExecutablePluginType.VALIDATION_EXTERNAL,
+          ExecutablePluginType.TRANSFORMATION,
           ExecutablePluginType.VALIDATION_INTERNAL, ExecutablePluginType.NORMALIZATION, ExecutablePluginType.ENRICHMENT,
           ExecutablePluginType.MEDIA_PROCESS, ExecutablePluginType.LINK_CHECKING));
   private static final Set<ExecutablePluginType> INDEX_PLUGIN_GROUP = Collections.unmodifiableSet(
