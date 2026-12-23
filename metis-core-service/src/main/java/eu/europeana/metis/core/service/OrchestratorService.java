@@ -68,7 +68,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
 import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,7 +105,7 @@ public class OrchestratorService<S extends EngineTaskSettings, T extends EngineT
   private final WorkflowDao workflowDao;
   private final DatasetDao datasetDao;
   private final WorkflowExecutorSettings<S, T> workflowExecutorSettings;
-  private final RedissonClient redissonClient;
+  private final RedisLocks redisLocks;
   private final WorkflowExecutionFactory workflowExecutionFactory;
   private final DepublishRecordIdDao depublishRecordIdDao;
   private final UserService userService;
@@ -123,7 +122,7 @@ public class OrchestratorService<S extends EngineTaskSettings, T extends EngineT
    * @param dataEvolutionUtils Utility for handling data evolution processes.
    * @param datasetDao Data Access Object for datasets.
    * @param workflowExecutorSettings Configuration settings for the workflow executor manager.
-   * @param redissonClient Redis client for distributed operations.
+   * @param redisLocks distributed Redis locks.
    * @param depublishRecordIdDao Data Access Object for managing depublish record IDs.
    * @param userService Service for managing user-related operations.
    */
@@ -132,7 +131,7 @@ public class OrchestratorService<S extends EngineTaskSettings, T extends EngineT
       WorkflowDao workflowDao, WorkflowExecutionDao workflowExecutionDao,
       WorkflowValidationUtils workflowValidationUtils, DataEvolutionUtils dataEvolutionUtils,
       DatasetDao datasetDao, WorkflowExecutorSettings<S, T> workflowExecutorSettings,
-      RedissonClient redissonClient, DepublishRecordIdDao depublishRecordIdDao, UserService userService) {
+      RedisLocks redisLocks, DepublishRecordIdDao depublishRecordIdDao, UserService userService) {
     this.workflowExecutionFactory = workflowExecutionFactory;
     this.workflowDao = workflowDao;
     this.workflowExecutionDao = workflowExecutionDao;
@@ -140,7 +139,7 @@ public class OrchestratorService<S extends EngineTaskSettings, T extends EngineT
     this.dataEvolutionUtils = dataEvolutionUtils;
     this.datasetDao = datasetDao;
     this.workflowExecutorSettings = workflowExecutorSettings;
-    this.redissonClient = redissonClient;
+    this.redisLocks = redisLocks;
     this.depublishRecordIdDao = depublishRecordIdDao;
     this.userService = userService;
   }
@@ -350,7 +349,7 @@ public class OrchestratorService<S extends EngineTaskSettings, T extends EngineT
         .createWorkflowExecution(workflow, dataset, predecessor);
 
     // Obtain the lock.
-    RLock executionDatasetIdLock = redissonClient
+    RLock executionDatasetIdLock = redisLocks
         .getFairLock(String.format(EXECUTION_FOR_DATASETID_SUBMITION_LOCK, dataset.getDatasetId()));
     executionDatasetIdLock.lock();
 

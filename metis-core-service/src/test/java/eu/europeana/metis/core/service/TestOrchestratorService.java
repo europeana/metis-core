@@ -145,7 +145,7 @@ class TestOrchestratorService {
 
     orchestratorService = spy(new OrchestratorService<>(workflowExecutionFactory, workflowDao,
         workflowExecutionDao, validationUtils, dataEvolutionUtils, datasetDao,
-        workflowExecutorSettings, redissonClient, depublishRecordIdDao, userService));
+        workflowExecutorSettings, new RedisLocks(redissonClient, ""), depublishRecordIdDao, userService));
     orchestratorService.setSolrCommitPeriodInMinutes(SOLR_COMMIT_PERIOD_IN_MINUTES);
   }
 

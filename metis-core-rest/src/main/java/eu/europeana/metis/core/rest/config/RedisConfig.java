@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 import eu.europeana.metis.common.config.properties.TruststoreConfigurationProperties;
 import eu.europeana.metis.common.config.properties.redis.RedisConfigurationProperties;
 import eu.europeana.metis.common.config.properties.redis.RedissonConfigurationProperties;
+import eu.europeana.metis.core.service.RedisLocks;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
@@ -28,10 +29,21 @@ public class RedisConfig {
   private RedissonClient redissonClient;
 
   @Bean
+  RedisLocks redisLocks(RedissonClient redissonClient, RedisConfigurationProperties redisConfigurationProperties) {
+    return new RedisLocks(redissonClient, redisConfigurationProperties.getKeyPrefix());
+  }
+
+  @Bean
   RedissonClient getRedissonClient(
       TruststoreConfigurationProperties truststoreConfigurationProperties,
       RedisConfigurationProperties redisConfigurationProperties)
       throws MalformedURLException {
+    redissonClient = Redisson.create(buildConfig(truststoreConfigurationProperties, redisConfigurationProperties));
+    return redissonClient;
+  }
+
+  Config buildConfig(TruststoreConfigurationProperties truststoreConfigurationProperties,
+      RedisConfigurationProperties redisConfigurationProperties) throws MalformedURLException {
     Config config = new Config();
 
     SingleServerConfig singleServerConfig;
@@ -39,6 +51,7 @@ public class RedisConfig {
       singleServerConfig = config.useSingleServer().setAddress(String
           .format("rediss://%s:%s", redisConfigurationProperties.getHost(),
               redisConfigurationProperties.getPort()));
+      singleServerConfig.setSslEnableEndpointIdentification(redisConfigurationProperties.isEnableSslEndpointIdentification());
       LOGGER.info("Redis enabled SSL");
       if (redisConfigurationProperties.isEnableCustomTruststore()) {
         singleServerConfig
@@ -68,8 +81,7 @@ public class RedisConfig {
                       .setRetryAttempts(redisson.getRetryAttempts());
     //Give some secs to unlock if connection lost, or if too long to unlock
     config.setLockWatchdogTimeout(TimeUnit.SECONDS.toMillis(redisson.getLockWatchdogTimeoutInSeconds()));
-    redissonClient = Redisson.create(config);
-    return redissonClient;
+    return config;
   }
 
   /**

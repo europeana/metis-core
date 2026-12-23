@@ -25,7 +25,7 @@ import eu.europeana.metis.utils.CustomTruststoreAppender.TrustStoreConfiguration
 import eu.europeana.metis.utils.apm.ElasticAPMConfiguration;
 import jakarta.annotation.PreDestroy;
 import org.apache.commons.lang3.StringUtils;
-import org.redisson.api.RedissonClient;
+import eu.europeana.metis.core.service.RedisLocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -175,7 +175,7 @@ public class ApplicationConfiguration {
    * @param datasetXsltDao the Dao instance to access the DatasetXslt database
    * @param workflowDao the Dao instance to access the Workflow database
    * @param workflowExecutionDao the Dao instance to access the WorkflowExecution database
-   * @param redissonClient {@link RedissonClient}
+   * @param redisLocks {@link RedisLocks}
    * @param userService the user service
    * @param metisCoreConfigurationProperties the metis configuration properties
    * @return the dataset service instance instantiated
@@ -184,10 +184,10 @@ public class ApplicationConfiguration {
   public DatasetService getDatasetService(
       DatasetDao datasetDao, DatasetXsltDao datasetXsltDao,
       WorkflowDao workflowDao, WorkflowExecutionDao workflowExecutionDao,
-      RedissonClient redissonClient, UserService userService,
+      RedisLocks redisLocks, UserService userService,
       MetisCoreConfigurationProperties metisCoreConfigurationProperties) {
     DatasetService datasetService = new DatasetService(datasetDao, datasetXsltDao, workflowDao,
-        workflowExecutionDao, redissonClient, userService);
+        workflowExecutionDao, redisLocks, userService);
     datasetService.setMetisCoreUrl(metisCoreConfigurationProperties.baseUrl());
     return datasetService;
   }

@@ -48,7 +48,6 @@ import java.util.UUID;
 import org.apache.commons.lang3.StringUtils;
 import org.bson.types.ObjectId;
 import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,7 +68,7 @@ public class DatasetService {
   private final DatasetXsltDao datasetXsltDao;
   private final WorkflowDao workflowDao;
   private final WorkflowExecutionDao workflowExecutionDao;
-  private final RedissonClient redissonClient;
+  private final RedisLocks redisLocks;
   private final UserService userService;
   private String metisCoreUrl; //Initialize with setter
 
@@ -81,17 +80,17 @@ public class DatasetService {
    * @param datasetXsltDao the Dao instance to access the DatasetXslt database
    * @param workflowDao the Dao instance to access the Workflow database
    * @param workflowExecutionDao the Dao instance to access the WorkflowExecution database
-   * @param redissonClient the redisson client used for distributed locks
+   * @param redisLocks distributed Redis locks
    * @param userService the user service
    */
   @Autowired
   public DatasetService(DatasetDao datasetDao, DatasetXsltDao datasetXsltDao,
-      WorkflowDao workflowDao, WorkflowExecutionDao workflowExecutionDao, RedissonClient redissonClient, UserService userService) {
+      WorkflowDao workflowDao, WorkflowExecutionDao workflowExecutionDao, RedisLocks redisLocks, UserService userService) {
     this.datasetDao = datasetDao;
     this.datasetXsltDao = datasetXsltDao;
     this.workflowDao = workflowDao;
     this.workflowExecutionDao = workflowExecutionDao;
-    this.redissonClient = redissonClient;
+    this.redisLocks = redisLocks;
     this.userService = userService;
   }
 
@@ -109,7 +108,7 @@ public class DatasetService {
    */
   public DatasetDTO createDataset(String userId, DatasetDTO datasetDTO) throws GenericMetisException {
     //Lock required for find in the next empty datasetId
-    RLock lock = redissonClient.getFairLock(DATASET_CREATION_LOCK);
+    RLock lock = redisLocks.getFairLock(DATASET_CREATION_LOCK);
     lock.lock();
 
     Dataset createdDataset;

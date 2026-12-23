@@ -117,7 +117,7 @@ class TestDatasetService {
     userService = mock(UserService.class);
 
     datasetService =
-        new DatasetService(datasetDao, datasetXsltDao, workflowDao, workflowExecutionDao, redissonClient, userService);
+        new DatasetService(datasetDao, datasetXsltDao, workflowDao, workflowExecutionDao, new RedisLocks(redissonClient, ""), userService);
     datasetService.setMetisCoreUrl(String.format("http://localhost:%d", portForWireMock));
   }
 

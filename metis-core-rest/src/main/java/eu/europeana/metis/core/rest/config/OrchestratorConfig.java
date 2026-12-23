@@ -31,7 +31,7 @@ import eu.europeana.metis.core.workflow.ValidationProperties;
 import eu.europeana.metis.core.workflow.plugins.ThrottlingValues;
 import jakarta.annotation.PreDestroy;
 import java.time.Duration;
-import org.redisson.api.RedissonClient;
+import eu.europeana.metis.core.service.RedisLocks;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -75,7 +75,7 @@ public class OrchestratorConfig<S extends EngineTaskSettings, T extends EngineTa
    * @param workflowExecutionFactory factory for creating workflow execution instances
    * @param workflowExecutorSettings settings for handling workflow execution processes
    * @param depublishRecordIdDao the DAO for managing depublished record IDs
-   * @param redissonClient the Redisson client instance for distributed locking and caching
+   * @param redisLocks distributed Redis locks
    * @param userService the service for managing user-related operations
    * @param metisCoreConfigurationProperties the core configuration properties for the system
    * @return a configured instance of {@link OrchestratorService}
@@ -87,10 +87,10 @@ public class OrchestratorConfig<S extends EngineTaskSettings, T extends EngineTa
       WorkflowExecutionFactory workflowExecutionFactory,
       WorkflowExecutorSettings<S, T> workflowExecutorSettings,
       DepublishRecordIdDao depublishRecordIdDao,
-      RedissonClient redissonClient, UserService userService, MetisCoreConfigurationProperties metisCoreConfigurationProperties) {
+      RedisLocks redisLocks, UserService userService, MetisCoreConfigurationProperties metisCoreConfigurationProperties) {
     OrchestratorService<S, T> orchestratorService = new OrchestratorService<>(workflowExecutionFactory,
         workflowDao, workflowExecutionDao, workflowValidationUtils, dataEvolutionUtils, datasetDao,
-        workflowExecutorSettings, redissonClient, depublishRecordIdDao, userService);
+        workflowExecutorSettings, redisLocks, depublishRecordIdDao, userService);
     orchestratorService.setSolrCommitPeriodInMinutes(metisCoreConfigurationProperties.solrCommitPeriodInMinutes());
     return orchestratorService;
   }
