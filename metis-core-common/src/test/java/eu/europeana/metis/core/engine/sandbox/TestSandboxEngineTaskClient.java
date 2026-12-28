@@ -19,12 +19,16 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import eu.europeana.metis.core.engine.base.EngineTaskKey;
 import eu.europeana.metis.core.engine.base.task.input.HttpHarvestInputDataEndpoint;
+import eu.europeana.metis.core.engine.base.task.report.EngineTaskProgress;
+import eu.europeana.metis.core.engine.base.task.report.EngineTaskState;
 import eu.europeana.metis.core.rest.Record;
 import eu.europeana.metis.core.workflow.plugins.ExecutablePluginType;
 import eu.europeana.metis.exception.ExternalTaskException;
 import eu.europeana.metis.sandbox.common.task.input.HttpHarvestInputMetadataRequest;
 import eu.europeana.metis.sandbox.common.task.input.SandboxTask;
 import eu.europeana.metis.sandbox.common.task.input.SandboxTaskKey;
+import eu.europeana.metis.sandbox.common.task.input.SandboxTaskProgress;
+import eu.europeana.metis.sandbox.common.task.input.SandboxTaskProgress.SandboxTaskState;
 import java.io.IOException;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -98,6 +102,25 @@ class TestSandboxEngineTaskClient {
 
     sandboxEngineTaskClient.submitEngineTask(new SandboxEngineTask(sandboxTask), TOPOLOGY_NAME);
 
+    mockServer.verify();
+  }
+
+  @Test
+  void datasetAdministrationProgressIncludesDuplicates() throws Exception {
+    SandboxTaskProgress sandboxTaskProgress = new SandboxTaskProgress(
+        10, 10, 7, 1, 0, 2, 0, 0, 0, 0, 0, SandboxTaskState.FINISHED);
+    mockServer.expect(requestTo(BASE_URL + "/task/progress?executionId=" + TASK_ID + "&fullBatchJobType=DATASET_ADMINISTRATION"))
+              .andExpect(method(GET))
+              .andRespond(withSuccess(objectMapper.writeValueAsString(sandboxTaskProgress), APPLICATION_JSON));
+
+    EngineTaskProgress engineTaskProgress = sandboxEngineTaskClient.getEngineTaskProgress(
+        "dataset_administration", TASK_ID, ExecutablePluginType.DATASET_ADMINISTRATION);
+
+    assertEquals(EngineTaskState.PROCESSED, engineTaskProgress.getEngineTaskState());
+    assertEquals(10, engineTaskProgress.getProcessedRecords());
+    assertEquals(7, engineTaskProgress.getSuccessRecords());
+    assertEquals(1, engineTaskProgress.getFailRecords());
+    assertEquals(2, engineTaskProgress.getDuplicateRecords());
     mockServer.verify();
   }
 
